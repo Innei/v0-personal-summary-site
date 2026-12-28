@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { ArrowUpRight, CornerDownRight } from "lucide-react"
 
 interface TerminalLineProps {
   index: number
@@ -9,6 +10,7 @@ interface TerminalLineProps {
   summary: string
   url?: string
   nid?: number
+  companion?: { url: string; label: string }
   delay: number
   startAnimation?: boolean
 }
@@ -18,7 +20,7 @@ interface NoteData {
   created: string
 }
 
-export function TerminalLine({ index, year, title, summary, url, nid, delay, startAnimation = true }: TerminalLineProps) {
+export function TerminalLine({ index, year, title, summary, url, nid, companion, delay, startAnimation = true }: TerminalLineProps) {
   const [phase, setPhase] = useState<"waiting" | "decoding" | "done">("waiting")
   const [displayTitle, setDisplayTitle] = useState(title)
   const [displaySummary, setDisplaySummary] = useState(summary)
@@ -250,7 +252,7 @@ export function TerminalLine({ index, year, title, summary, url, nid, delay, sta
     return <div className={wrapperClass}>{content}</div>
   }
 
-  return (
+  const mainLink = (
     <a
       href={linkHref}
       target={isExternal ? "_blank" : undefined}
@@ -265,6 +267,78 @@ export function TerminalLine({ index, year, title, summary, url, nid, delay, sta
         </div>
       )}
       {content}
+    </a>
+  )
+
+  if (!companion) return mainLink
+
+  return (
+    <div>
+      {mainLink}
+      <CompanionLink year={year} url={companion.url} label={companion.label} visible={phase === "done"} />
+    </div>
+  )
+}
+
+function CompanionLink({ year, url, label, visible }: { year: number; url: string; label: string; visible: boolean }) {
+  const host = url.replace(/^https?:\/\//, "").replace(/\/$/, "")
+  const [isActive, setIsActive] = useState(false)
+
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`${year} 年终总结 · ${label}（${host}）`}
+      data-active={isActive}
+      onMouseEnter={() => setIsActive(true)}
+      onMouseLeave={() => setIsActive(false)}
+      onFocus={() => setIsActive(true)}
+      onBlur={() => setIsActive(false)}
+      className={`group/companion relative block py-1.5 rounded font-mono text-sm transition-all duration-300 data-[active=true]:bg-primary/5 data-[active=true]:shadow-[inset_0_0_20px_rgba(var(--primary),0.1)] focus-visible:bg-primary/5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40 ${
+        visible ? "visible" : "invisible"
+      }`}
+    >
+      <div
+        className="absolute inset-0 pointer-events-none overflow-hidden rounded hidden group-data-[active=true]/companion:block motion-reduce:!hidden"
+        aria-hidden="true"
+      >
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-primary/5 to-transparent h-8 animate-scan" />
+      </div>
+      <div className="hidden sm:flex items-center gap-x-3 leading-none whitespace-nowrap text-muted-foreground/70">
+        <span className="w-24 transition-colors group-data-[active=true]/companion:text-muted-foreground">lrwxr-xr-x</span>
+        <span className="w-12">innei</span>
+        <span className="w-10">staff</span>
+        <span className="w-12 text-right">{host.length}</span>
+        <span className="w-6" aria-hidden="true" />
+        <span className="w-4" aria-hidden="true" />
+        <span className="w-12 flex justify-end" aria-hidden="true">
+          <ArrowUpRight
+            className="size-4 text-primary opacity-0 translate-y-0.5 -translate-x-0.5 transition-all duration-300 group-data-[active=true]/companion:opacity-100 group-data-[active=true]/companion:translate-x-0 group-data-[active=true]/companion:translate-y-0 motion-reduce:transition-none"
+            strokeWidth={1.75}
+          />
+        </span>
+        <span className="text-primary font-medium">{year}.film</span>
+        <span className="text-muted-foreground/50 transition-colors duration-300 group-data-[active=true]/companion:text-primary">
+          {"->"}
+        </span>
+        <span className="text-foreground underline decoration-dotted decoration-muted-foreground/50 underline-offset-4 transition-colors duration-300 group-data-[active=true]/companion:text-primary group-data-[active=true]/companion:decoration-primary group-data-[active=true]/companion:decoration-solid">
+          {host}
+        </span>
+      </div>
+      <div className="sm:hidden flex items-center gap-2 leading-none text-muted-foreground/70">
+        <CornerDownRight className="size-3.5 text-muted-foreground/50" strokeWidth={1.75} aria-hidden="true" />
+        <span className="text-primary font-medium">{year}.film</span>
+        <span className="text-muted-foreground/50 transition-colors group-data-[active=true]/companion:text-primary">{"->"}</span>
+        <span className="text-foreground underline decoration-dotted decoration-muted-foreground/50 underline-offset-4 group-data-[active=true]/companion:text-primary group-data-[active=true]/companion:decoration-solid">
+          {host}
+        </span>
+        <ArrowUpRight className="size-3.5 text-primary" strokeWidth={1.75} aria-hidden="true" />
+      </div>
+      <p className="pl-0 sm:pl-6 mt-1 text-muted-foreground/60 group-data-[active=true]/companion:text-muted-foreground">
+        <span className="text-muted-foreground/40">{">"} </span>
+        {label}
+      </p>
     </a>
   )
 }
