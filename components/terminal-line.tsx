@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { ArrowUpRight, CornerDownRight } from "lucide-react"
 
 interface TerminalLineProps {
   index: number
@@ -311,31 +312,28 @@ function CompanionLink({ year, url, label, visible }: { year: number; url: strin
         <span className="w-12 text-right">{host.length}</span>
         <span className="w-6" aria-hidden="true" />
         <span className="w-4" aria-hidden="true" />
-        <span className="w-12" aria-hidden="true" />
+        <span className="w-12 flex justify-end" aria-hidden="true">
+          <ArrowUpRight
+            className="size-4 text-primary opacity-0 translate-y-0.5 -translate-x-0.5 transition-all duration-300 group-data-[active=true]/companion:opacity-100 group-data-[active=true]/companion:translate-x-0 group-data-[active=true]/companion:translate-y-0 motion-reduce:transition-none"
+            strokeWidth={1.75}
+          />
+        </span>
         <span className="text-primary font-medium">{year}.film</span>
-        <span className="inline-block text-muted-foreground/50 transition-all duration-300 group-data-[active=true]/companion:translate-x-1 group-data-[active=true]/companion:text-primary motion-reduce:transition-none motion-reduce:group-data-[active=true]/companion:translate-x-0">
+        <span className="text-muted-foreground/50 transition-colors duration-300 group-data-[active=true]/companion:text-primary">
           {"->"}
         </span>
-        <span className="text-foreground underline decoration-dotted decoration-muted-foreground/50 underline-offset-4 transition-all duration-300 group-data-[active=true]/companion:translate-x-1 group-data-[active=true]/companion:text-primary group-data-[active=true]/companion:decoration-primary group-data-[active=true]/companion:decoration-solid motion-reduce:group-data-[active=true]/companion:translate-x-0">
+        <span className="text-foreground underline decoration-dotted decoration-muted-foreground/50 underline-offset-4 transition-colors duration-300 group-data-[active=true]/companion:text-primary group-data-[active=true]/companion:decoration-primary group-data-[active=true]/companion:decoration-solid">
           {host}
-        </span>
-        <span
-          className="-ml-3 w-0 overflow-visible text-primary opacity-0 -translate-x-1 transition-all duration-300 group-data-[active=true]/companion:opacity-100 group-data-[active=true]/companion:translate-x-1 motion-reduce:transition-none"
-          aria-hidden="true"
-        >
-          ↗
         </span>
       </div>
       <div className="sm:hidden flex items-center gap-2 leading-none text-muted-foreground/70">
-        <span className="text-muted-foreground/50">↳</span>
+        <CornerDownRight className="size-3.5 text-muted-foreground/50" strokeWidth={1.75} aria-hidden="true" />
         <span className="text-primary font-medium">{year}.film</span>
         <span className="text-muted-foreground/50 transition-colors group-data-[active=true]/companion:text-primary">{"->"}</span>
         <span className="text-foreground underline decoration-dotted decoration-muted-foreground/50 underline-offset-4 group-data-[active=true]/companion:text-primary group-data-[active=true]/companion:decoration-solid">
           {host}
         </span>
-        <span className="text-primary" aria-hidden="true">
-          ↗
-        </span>
+        <ArrowUpRight className="size-3.5 text-primary" strokeWidth={1.75} aria-hidden="true" />
       </div>
       <p className="pl-0 sm:pl-6 mt-1 text-muted-foreground/60 group-data-[active=true]/companion:text-muted-foreground">
         <span className="text-muted-foreground/40">{">"} </span>
