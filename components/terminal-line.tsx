@@ -281,6 +281,7 @@ export function TerminalLine({ index, year, title, summary, url, nid, companion,
 
 function CompanionLink({ year, url, label, visible }: { year: number; url: string; label: string; visible: boolean }) {
   const host = url.replace(/^https?:\/\//, "").replace(/\/$/, "")
+  const [isActive, setIsActive] = useState(false)
 
   return (
     <a
@@ -288,12 +289,23 @@ function CompanionLink({ year, url, label, visible }: { year: number; url: strin
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`${year} 年终总结 · ${label}（${host}）`}
-      className={`group/companion block py-1.5 rounded font-mono text-sm transition-colors hover:bg-primary/5 ${
+      data-active={isActive}
+      onMouseEnter={() => setIsActive(true)}
+      onMouseLeave={() => setIsActive(false)}
+      onFocus={() => setIsActive(true)}
+      onBlur={() => setIsActive(false)}
+      className={`group/companion relative block py-1.5 rounded font-mono text-sm transition-all duration-300 data-[active=true]:bg-primary/5 data-[active=true]:shadow-[inset_0_0_20px_rgba(var(--primary),0.1)] focus-visible:bg-primary/5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40 ${
         visible ? "visible" : "invisible"
       }`}
     >
+      <div
+        className="absolute inset-0 pointer-events-none overflow-hidden rounded hidden group-data-[active=true]/companion:block motion-reduce:!hidden"
+        aria-hidden="true"
+      >
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-primary/5 to-transparent h-8 animate-scan" />
+      </div>
       <div className="hidden sm:flex items-center gap-x-3 leading-none whitespace-nowrap text-muted-foreground/70">
-        <span className="w-24">lrwxr-xr-x</span>
+        <span className="w-24 transition-colors group-data-[active=true]/companion:text-muted-foreground">lrwxr-xr-x</span>
         <span className="w-12">innei</span>
         <span className="w-10">staff</span>
         <span className="w-12 text-right">{host.length}</span>
@@ -301,20 +313,31 @@ function CompanionLink({ year, url, label, visible }: { year: number; url: strin
         <span className="w-4" aria-hidden="true" />
         <span className="w-12" aria-hidden="true" />
         <span className="text-primary font-medium">{year}.film</span>
-        <span className="text-muted-foreground/50">{"->"}</span>
-        <span className="text-foreground underline decoration-dotted decoration-muted-foreground/50 underline-offset-4 group-hover/companion:text-primary group-hover/companion:decoration-primary">
+        <span className="inline-block text-muted-foreground/50 transition-all duration-300 group-data-[active=true]/companion:translate-x-1 group-data-[active=true]/companion:text-primary motion-reduce:transition-none motion-reduce:group-data-[active=true]/companion:translate-x-0">
+          {"->"}
+        </span>
+        <span className="text-foreground underline decoration-dotted decoration-muted-foreground/50 underline-offset-4 transition-all duration-300 group-data-[active=true]/companion:translate-x-1 group-data-[active=true]/companion:text-primary group-data-[active=true]/companion:decoration-primary group-data-[active=true]/companion:decoration-solid motion-reduce:group-data-[active=true]/companion:translate-x-0">
           {host}
+        </span>
+        <span
+          className="-ml-3 w-0 overflow-visible text-primary opacity-0 -translate-x-1 transition-all duration-300 group-data-[active=true]/companion:opacity-100 group-data-[active=true]/companion:translate-x-1 motion-reduce:transition-none"
+          aria-hidden="true"
+        >
+          ↗
         </span>
       </div>
       <div className="sm:hidden flex items-center gap-2 leading-none text-muted-foreground/70">
         <span className="text-muted-foreground/50">↳</span>
         <span className="text-primary font-medium">{year}.film</span>
-        <span className="text-muted-foreground/50">{"->"}</span>
-        <span className="text-foreground underline decoration-dotted decoration-muted-foreground/50 underline-offset-4 group-hover/companion:text-primary">
+        <span className="text-muted-foreground/50 transition-colors group-data-[active=true]/companion:text-primary">{"->"}</span>
+        <span className="text-foreground underline decoration-dotted decoration-muted-foreground/50 underline-offset-4 group-data-[active=true]/companion:text-primary group-data-[active=true]/companion:decoration-solid">
           {host}
         </span>
+        <span className="text-primary" aria-hidden="true">
+          ↗
+        </span>
       </div>
-      <p className="pl-0 sm:pl-6 mt-1 text-muted-foreground/60 group-hover/companion:text-muted-foreground">
+      <p className="pl-0 sm:pl-6 mt-1 text-muted-foreground/60 group-data-[active=true]/companion:text-muted-foreground">
         <span className="text-muted-foreground/40">{">"} </span>
         {label}
       </p>
