@@ -13,6 +13,10 @@ const reviews = [
     summary: "虽怀恐惧，仍保持好奇，继续好好生活。",
     url: "https://innei.in/notes/2026/12/27/2026-between-reality-and-fiction",
     nid: 225,
+    companion: {
+      url: "https://2026.innei.in",
+      label: "电影叙事版",
+    },
   },
   {
     year: 2025,
@@ -102,6 +106,7 @@ export default function HomePage() {
                 summary={review.summary}
                 url={review.url}
                 nid={"nid" in review ? review.nid : undefined}
+                companion={"companion" in review ? review.companion : undefined}
                 delay={100}
                 startAnimation={commandDone}
               />

@@ -9,6 +9,7 @@ interface TerminalLineProps {
   summary: string
   url?: string
   nid?: number
+  companion?: { url: string; label: string }
   delay: number
   startAnimation?: boolean
 }
@@ -18,7 +19,7 @@ interface NoteData {
   created: string
 }
 
-export function TerminalLine({ index, year, title, summary, url, nid, delay, startAnimation = true }: TerminalLineProps) {
+export function TerminalLine({ index, year, title, summary, url, nid, companion, delay, startAnimation = true }: TerminalLineProps) {
   const [phase, setPhase] = useState<"waiting" | "decoding" | "done">("waiting")
   const [displayTitle, setDisplayTitle] = useState(title)
   const [displaySummary, setDisplaySummary] = useState(summary)
@@ -250,7 +251,7 @@ export function TerminalLine({ index, year, title, summary, url, nid, delay, sta
     return <div className={wrapperClass}>{content}</div>
   }
 
-  return (
+  const mainLink = (
     <a
       href={linkHref}
       target={isExternal ? "_blank" : undefined}
@@ -265,6 +266,58 @@ export function TerminalLine({ index, year, title, summary, url, nid, delay, sta
         </div>
       )}
       {content}
+    </a>
+  )
+
+  if (!companion) return mainLink
+
+  return (
+    <div>
+      {mainLink}
+      <CompanionLink year={year} url={companion.url} label={companion.label} visible={phase === "done"} />
+    </div>
+  )
+}
+
+function CompanionLink({ year, url, label, visible }: { year: number; url: string; label: string; visible: boolean }) {
+  const host = url.replace(/^https?:\/\//, "").replace(/\/$/, "")
+
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`${year} 年终总结 · ${label}（${host}）`}
+      className={`group/companion block py-1.5 rounded font-mono text-sm transition-colors hover:bg-primary/5 ${
+        visible ? "visible" : "invisible"
+      }`}
+    >
+      <div className="hidden sm:flex items-center gap-x-3 leading-none whitespace-nowrap text-muted-foreground/70">
+        <span className="w-24">lrwxr-xr-x</span>
+        <span className="w-12">innei</span>
+        <span className="w-10">staff</span>
+        <span className="w-12 text-right">{host.length}</span>
+        <span className="w-6" aria-hidden="true" />
+        <span className="w-4" aria-hidden="true" />
+        <span className="w-12" aria-hidden="true" />
+        <span className="text-primary font-medium">{year}.film</span>
+        <span className="text-muted-foreground/50">{"->"}</span>
+        <span className="text-foreground underline decoration-dotted decoration-muted-foreground/50 underline-offset-4 group-hover/companion:text-primary group-hover/companion:decoration-primary">
+          {host}
+        </span>
+      </div>
+      <div className="sm:hidden flex items-center gap-2 leading-none text-muted-foreground/70">
+        <span className="text-muted-foreground/50">↳</span>
+        <span className="text-primary font-medium">{year}.film</span>
+        <span className="text-muted-foreground/50">{"->"}</span>
+        <span className="text-foreground underline decoration-dotted decoration-muted-foreground/50 underline-offset-4 group-hover/companion:text-primary">
+          {host}
+        </span>
+      </div>
+      <p className="pl-0 sm:pl-6 mt-1 text-muted-foreground/60 group-hover/companion:text-muted-foreground">
+        <span className="text-muted-foreground/40">{">"} </span>
+        {label}
+      </p>
     </a>
   )
 }
