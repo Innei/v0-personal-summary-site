@@ -10,6 +10,7 @@ interface Review {
   title: string
   summary: string
   url: string
+  nid?: number
 }
 
 interface NoteData {
@@ -19,6 +20,13 @@ interface NoteData {
 }
 
 const reviews: Review[] = [
+  {
+    year: 2026,
+    title: '在真实与虚构之间',
+    summary: '虽怀恐惧，仍保持好奇，继续好好生活。',
+    url: 'https://innei.in/notes/2026/12/27/2026-between-reality-and-fiction',
+    nid: 225,
+  },
   {
     year: 2025,
     title: '仍在路上，半径之外',
@@ -97,14 +105,15 @@ async function main() {
   const results: Array<{ review: Review; data: NoteData | null }> = []
 
   for (const review of reviews) {
-    const match = review.url.match(/innei\.in\/notes\/(\d+)/)
-    if (!match) {
+    const noteId =
+      review.nid?.toString() ??
+      review.url.match(/innei\.in\/notes\/(\d+)$/)?.[1]
+    if (!noteId) {
       console.log(`跳过 ${review.year}: 不是 innei.in/notes URL`)
       results.push({ review, data: null })
       continue
     }
 
-    const noteId = match[1]
     console.log(`获取 ${review.year} (note ${noteId})...`)
     const data = await fetchNoteData(noteId)
 

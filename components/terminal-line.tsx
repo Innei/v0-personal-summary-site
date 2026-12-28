@@ -8,6 +8,7 @@ interface TerminalLineProps {
   title: string
   summary: string
   url?: string
+  nid?: number
   delay: number
   startAnimation?: boolean
 }
@@ -17,7 +18,7 @@ interface NoteData {
   created: string
 }
 
-export function TerminalLine({ index, year, title, summary, url, delay, startAnimation = true }: TerminalLineProps) {
+export function TerminalLine({ index, year, title, summary, url, nid, delay, startAnimation = true }: TerminalLineProps) {
   const [phase, setPhase] = useState<"waiting" | "decoding" | "done">("waiting")
   const [displayTitle, setDisplayTitle] = useState(title)
   const [displaySummary, setDisplaySummary] = useState(summary)
@@ -124,12 +125,9 @@ export function TerminalLine({ index, year, title, summary, url, delay, startAni
 
   // 从 URL 提取 note ID 并获取数据
   useEffect(() => {
-    if (!url) return
+    const noteId = nid?.toString() ?? url?.match(/innei\.in\/notes\/(\d+)$/)?.[1]
+    if (!noteId) return
 
-    const match = url.match(/innei\.in\/notes\/(\d+)/)
-    if (!match) return
-
-    const noteId = match[1]
     const fetchNoteData = async () => {
       try {
         const response = await fetch(`https://mx.innei.in/api/v2/notes/nid/${noteId}`)
@@ -148,7 +146,7 @@ export function TerminalLine({ index, year, title, summary, url, delay, startAni
     }
 
     fetchNoteData()
-  }, [url])
+  }, [url, nid])
 
   const permissions = "-rw-r--r--"
   const owner = "innei"

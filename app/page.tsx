@@ -8,6 +8,13 @@ import { TypewriterCommand } from "@/components/typewriter-command"
 
 const reviews = [
   {
+    year: 2026,
+    title: "在真实与虚构之间",
+    summary: "虽怀恐惧，仍保持好奇，继续好好生活。",
+    url: "https://innei.in/notes/2026/12/27/2026-between-reality-and-fiction",
+    nid: 225,
+  },
+  {
     year: 2025,
     title: "仍在路上，半径之外",
     summary: "新的一年，继续探索未知的边界。",
@@ -90,6 +97,7 @@ export default function HomePage() {
                 title={review.title}
                 summary={review.summary}
                 url={review.url}
+                nid={"nid" in review ? review.nid : undefined}
                 delay={100}
                 startAnimation={commandDone}
               />
